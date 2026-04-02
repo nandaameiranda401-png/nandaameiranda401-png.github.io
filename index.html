@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NJquiz</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&amp;family=Amiri:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style>
+html, body { height: 100%; margin: 0; font-family: 'Quicksand', sans-serif; }
+:root {
+  --cream: #F5EDE3;
+  --brown-light: #D4B896;
+  --brown-mid: #B8956A;
+  --brown-dark: #8B6F47;
+  --brown-text: #5C4A32;
+  --green-tree: #6B8E5A;
+  --green-dark: #4A6B3A;
+  --gold: #C9A84C;
+  --white-soft: #FFF9F0;
+}
+
+.game-wrapper {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: linear-gradient(180deg, #E8D5C0 0%, #F5EDE3 30%, #E0F0D8 70%, #C8E6B8 100%);
+  position: relative;
+}
+
+.mosque-bg {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.content-layer {
+  position: relative;
+  z-index: 1;
+}
+
+.card {
+  background: rgba(255,249,240,0.92);
+  backdrop-filter: blur(8px);
+  border: 2px solid var(--brown-light);
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(139,111,71,0.15);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--brown-mid), var(--brown-dark));
+  color: white;
+  border-radius: 14px;
+  padding: 12px 32px;
+  font-weight: 700;
+  font-family: 'Quicksand', sans-serif;
+  transition: all 0.3s;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(139,111,71,0.3); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.option-btn {
+  width: 100%;
+  text-align: left;
+  padding: 14px 18px;
+  border: 2px solid var(--brown-light);
+  border-radius: 14px;
+  background: var(--white-soft);
+  font-family: 'Quicksand', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--brown-text);
+  cursor: pointer;
+  transition: all 0.25s;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.option-btn:hover { border-color: var(--brown-mid); background: #F0E4D4; transform: translateX(4px); }
+.option-btn.selected { border-color: var(--brown-dark); background: #E8D5C0; }
+.option-btn.correct { border-color: #4CAF50; background: #E8F5E9; color: #2E7D32; }
+.option-btn.wrong { border-color: #E53935; background: #FFEBEE; color: #C62828; }
+.option-btn .letter {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--brown-light); color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px; flex-shrink: 0;
+}
+.option-btn.correct .letter { background: #4CAF50; }
+.option-btn.wrong .letter { background: #E53935; }
+
+.progress-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: #E0D0C0;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--gold), var(--brown-mid));
+  transition: width 0.5s ease;
+}
+
+.timer-ring {
+  width: 52px; height: 52px;
+}
+
+.fade-in { animation: fadeIn 0.5s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes sway { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+.float { animation: float 4s ease-in-out infinite; }
+.sway { animation: sway 3s ease-in-out infinite; }
+
+.star-burst { animation: starBurst 0.6s ease forwards; }
+@keyframes starBurst { 0% { transform: scale(0) rotate(0); opacity: 0; } 50% { transform: scale(1.3) rotate(180deg); opacity: 1; } 100% { transform: scale(1) rotate(360deg); opacity: 1; } }
+
+input[type="text"], input[type="number"] {
+  border: 2px solid var(--brown-light);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-family: 'Quicksand', sans-serif;
+  font-size: 15px;
+  background: var(--white-soft);
+  color: var(--brown-text);
+  width: 100%;
+  outline: none;
+  transition: border-color 0.3s;
+}
+input:focus { border-color: var(--brown-mid); }
+
+.confetti-piece {
+  position: fixed;
+  width: 10px; height: 10px;
+  z-index: 100;
+  animation: confettiFall linear forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110%) rotate(720deg); opacity: 0; }
+}
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full"><!-- Mosque Background SVG -->
+  <div class="mosque-bg">
+   <svg viewbox="0 0 1200 800" preserveaspectratio="xMidYMax slice" width="100%" height="100%"><!-- Sky gradient --> <defs>
+     <lineargradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E8D5C0" />
+      <stop offset="50%" stop-color="#F5EDE3" />
+      <stop offset="100%" stop-color="#D4E8C4" />
+     </lineargradient>
+     <lineargradient id="mosqueGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F5EDE3" />
+      <stop offset="100%" stop-color="#E8D5C0" />
+     </lineargradient>
+    </defs> <rect width="1200" height="800" fill="url(#skyGrad)" /> <!-- Clouds --> <g opacity="0.4">
+     <ellipse cx="200" cy="100" rx="80" ry="30" fill="white" />
+     <ellipse cx="250" cy="90" rx="60" ry="25" fill="white" />
+     <ellipse cx="800" cy="130" rx="90" ry="28" fill="white" />
+     <ellipse cx="860" cy="120" rx="50" ry="22" fill="white" />
+     <ellipse cx="1050" cy="80" rx="70" ry="24" fill="white" />
+    </g> <!-- Trees left --> <g>
+     <rect x="40" y="420" width="18" height="120" rx="4" fill="#8B6F47" />
+     <ellipse cx="49" cy="400" rx="45" ry="60" fill="#6B8E5A" />
+     <ellipse cx="35" cy="380" rx="30" ry="45" fill="#7BA06A" />
+     <rect x="120" y="450" width="14" height="100" rx="3" fill="#8B6F47" />
+     <ellipse cx="127" cy="430" rx="35" ry="50" fill="#5A7D4A" />
+     <ellipse cx="140" cy="420" rx="28" ry="40" fill="#6B8E5A" />
+    </g> <!-- Trees right --> <g>
+     <rect x="1050" y="430" width="16" height="110" rx="4" fill="#8B6F47" />
+     <ellipse cx="1058" cy="410" rx="42" ry="55" fill="#6B8E5A" />
+     <ellipse cx="1070" cy="395" rx="32" ry="42" fill="#7BA06A" />
+     <rect x="1130" y="460" width="14" height="90" rx="3" fill="#8B6F47" />
+     <ellipse cx="1137" cy="440" rx="34" ry="48" fill="#5A7D4A" />
+    </g> <!-- Ground --> <ellipse cx="600" cy="800" rx="700" ry="200" fill="#C8E6B8" /> <ellipse cx="600" cy="800" rx="500" ry="150" fill="#D4E8C4" /> <!-- Mosque --> <rect x="350" y="480" width="500" height="280" rx="8" fill="url(#mosqueGrad)" stroke="#D4B896" stroke-width="2" /> <!-- Main dome --> <ellipse cx="600" cy="480" rx="120" ry="80" fill="#F5EDE3" stroke="#D4B896" stroke-width="2" /> <ellipse cx="600" cy="480" rx="100" ry="65" fill="#FFF9F0" /> <!-- Crescent --> <g transform="translate(600, 395)">
+     <circle cx="0" cy="0" r="12" fill="#C9A84C" />
+     <circle cx="5" cy="-3" r="10" fill="#F5EDE3" />
+     <line x1="0" y1="-20" x2="0" y2="-12" stroke="#C9A84C" stroke-width="2" />
+    </g> <!-- Minaret left --> <rect x="310" y="380" width="40" height="380" rx="4" fill="#F0E4D4" stroke="#D4B896" stroke-width="1.5" /> <ellipse cx="330" cy="380" rx="25" ry="18" fill="#F5EDE3" stroke="#D4B896" stroke-width="1.5" /> <circle cx="330" cy="358" r="6" fill="#C9A84C" /> <!-- Minaret right --> <rect x="850" y="380" width="40" height="380" rx="4" fill="#F0E4D4" stroke="#D4B896" stroke-width="1.5" /> <ellipse cx="870" cy="380" rx="25" ry="18" fill="#F5EDE3" stroke="#D4B896" stroke-width="1.5" /> <circle cx="870" cy="358" r="6" fill="#C9A84C" /> <!-- Door --> <rect x="565" y="600" width="70" height="120" rx="35" fill="#8B6F47" /> <rect x="572" y="607" width="56" height="113" rx="28" fill="#5C4A32" /> <!-- Windows --> <g>
+     <rect x="420" y="530" width="40" height="60" rx="20" fill="#C9A84C" opacity="0.6" />
+     <rect x="500" y="530" width="40" height="60" rx="20" fill="#C9A84C" opacity="0.6" />
+     <rect x="660" y="530" width="40" height="60" rx="20" fill="#C9A84C" opacity="0.6" />
+     <rect x="740" y="530" width="40" height="60" rx="20" fill="#C9A84C" opacity="0.6" />
+    </g> <!-- Hijab woman (left of mosque) --> <g transform="translate(230, 560)"><!-- Body/dress -->
+     <path d="M-15,40 Q-20,80 -25,130 L25,130 Q20,80 15,40Z" fill="#B8956A" /> <!-- Hijab -->
+     <circle cx="0" cy="20" r="22" fill="#D4B896" />
+     <path d="M-22,20 Q-25,50 -18,60 L18,60 Q25,50 22,20" fill="#D4B896" /> <!-- Face -->
+     <circle cx="0" cy="18" r="15" fill="#F0D5B8" /> <!-- Eyes -->
+     <circle cx="-5" cy="16" r="2" fill="#5C4A32" />
+     <circle cx="5" cy="16" r="2" fill="#5C4A32" /> <!-- Smile -->
+     <path d="M-4,22 Q0,26 4,22" fill="none" stroke="#8B6F47" stroke-width="1.5" stroke-linecap="round" /> <!-- Book -->
+     <rect x="-12" y="60" width="24" height="18" rx="2" fill="#4A6B3A" />
+     <line x1="0" y1="60" x2="0" y2="78" stroke="#FFF9F0" stroke-width="1" />
+    </g> <!-- Peci man (right of mosque) --> <g transform="translate(970, 555)"><!-- Body/koko -->
+     <path d="M-15,40 Q-18,80 -22,130 L22,130 Q18,80 15,40Z" fill="#FFF9F0" stroke="#D4B896" stroke-width="1" /> <!-- Head -->
+     <circle cx="0" cy="20" r="16" fill="#E8C9A8" /> <!-- Peci -->
+     <rect x="-14" y="2" width="28" height="16" rx="3" fill="#5C4A32" />
+     <rect x="-12" y="6" width="24" height="12" rx="2" fill="#3D3226" /> <!-- Eyes -->
+     <circle cx="-5" cy="20" r="2" fill="#5C4A32" />
+     <circle cx="5" cy="20" r="2" fill="#5C4A32" /> <!-- Smile -->
+     <path d="M-4,26 Q0,30 4,26" fill="none" stroke="#8B6F47" stroke-width="1.5" stroke-linecap="round" /> <!-- Tasbih -->
+     <circle cx="14" cy="70" r="3" fill="#C9A84C" />
+     <circle cx="17" cy="76" r="3" fill="#C9A84C" />
+     <circle cx="14" cy="82" r="3" fill="#C9A84C" />
+    </g> <!-- Small bushes --> <ellipse cx="300" cy="720" rx="50" ry="25" fill="#7BA06A" /> <ellipse cx="900" cy="710" rx="45" ry="22" fill="#6B8E5A" /> <ellipse cx="150" cy="740" rx="60" ry="20" fill="#5A7D4A" /> <ellipse cx="1000" cy="740" rx="55" ry="22" fill="#7BA06A" />
+   </svg>
+  </div>
+  <div class="game-wrapper" id="app">
+   <div class="content-layer flex items-center justify-center min-h-full p-4"><!-- SCREEN: Welcome -->
+    <div id="screen-welcome" class="card max-w-md w-full p-8 fade-in text-center mx-auto">
+     <div class="float inline-block mb-4">
+      <svg width="80" height="80" viewbox="0 0 80 80"><circle cx="40" cy="40" r="38" fill="#C9A84C" opacity="0.2" /> <circle cx="40" cy="40" r="28" fill="#C9A84C" opacity="0.3" /> <text x="40" y="48" text-anchor="middle" font-size="28" font-family="Amiri" fill="#8B6F47" font-weight="700">
+        ن
+       </text>
+      </svg>
+     </div>
+     <h1 id="el-title" class="text-4xl font-bold mb-2" style="color:var(--brown-dark); font-family:'Amiri',serif;">NJquiz</h1>
+     <p id="el-subtitle" class="text-sm mb-6" style="color:var(--brown-mid);">Kuis Nilai-Nilai Agama di Zaman Modern</p>
+     <div class="space-y-4 text-left">
+      <div><label class="block text-sm font-semibold mb-1" style="color:var(--brown-text);">Nama Lengkap</label> <input type="text" id="inp-name" placeholder="Masukkan nama kamu">
+      </div>
+      <div><label class="block text-sm font-semibold mb-1" style="color:var(--brown-text);">Kelas</label> <input type="text" id="inp-class" placeholder="Contoh: 10 IPA 1">
+      </div>
+      <div><label class="block text-sm font-semibold mb-1" style="color:var(--brown-text);">Umur</label> <input type="number" id="inp-age" placeholder="Contoh: 16" min="5" max="99">
+      </div>
+     </div>
+     <p id="form-error" class="text-sm mt-2" style="color:#E53935; display:none;"></p><button class="btn-primary w-full mt-6" onclick="startQuiz()"> Mulai Kuis ✨ </button>
+    </div><!-- SCREEN: Quiz -->
+    <div id="screen-quiz" class="card max-w-lg w-full p-6 fade-in mx-auto" style="display:none;">
+     <div class="flex items-center justify-between mb-3"><span id="q-counter" class="text-sm font-bold" style="color:var(--brown-dark);">Soal 1/20</span>
+      <div class="flex items-center gap-2"><span id="q-score" class="text-sm font-semibold" style="color:var(--gold);">⭐ 0</span>
+       <div class="timer-ring relative">
+        <svg viewbox="0 0 52 52" class="w-full h-full"><circle cx="26" cy="26" r="22" fill="none" stroke="#E0D0C0" stroke-width="4" /> <circle id="timer-circle" cx="26" cy="26" r="22" fill="none" stroke="#C9A84C" stroke-width="4" stroke-dasharray="138.23" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 26 26)" />
+        </svg><span id="timer-text" class="absolute inset-0 flex items-center justify-center text-xs font-bold" style="color:var(--brown-dark);">20</span>
+       </div>
+      </div>
+     </div>
+     <div class="progress-bar mb-4">
+      <div id="progress-fill" class="progress-fill" style="width:5%"></div>
+     </div>
+     <p id="q-text" class="text-base font-semibold mb-5" style="color:var(--brown-text); line-height:1.6;"></p>
+     <div id="q-options" class="space-y-3"></div>
+     <div id="q-feedback" class="mt-4 p-3 rounded-xl text-sm font-semibold text-center" style="display:none;"></div><button id="btn-next" class="btn-primary w-full mt-4" style="display:none;" onclick="nextQuestion()">Soal Berikutnya →</button>
+    </div><!-- SCREEN: Result -->
+    <div id="screen-result" class="card max-w-md w-full p-8 fade-in text-center mx-auto" style="display:none;">
+     <div class="mb-4">
+      <svg width="90" height="90" viewbox="0 0 90 90" class="inline-block star-burst"><polygon points="45,5 54,32 83,32 59,50 68,78 45,61 22,78 31,50 7,32 36,32" fill="#C9A84C" /> <text x="45" y="50" text-anchor="middle" font-size="22" fill="white" font-weight="bold" font-family="Quicksand" dominant-baseline="middle" id="star-score">
+        0
+       </text>
+      </svg>
+     </div>
+     <h2 class="text-2xl font-bold mb-1" style="color:var(--brown-dark); font-family:'Amiri',serif;">Hasil Kuis</h2>
+     <p id="res-name" class="text-sm mb-1" style="color:var(--brown-mid);"></p>
+     <p id="res-detail" class="text-sm mb-4" style="color:var(--brown-mid);"></p>
+     <div class="grid grid-cols-3 gap-3 mb-5">
+      <div class="p-3 rounded-xl" style="background:#E8F5E9;">
+       <p class="text-2xl font-bold" style="color:#2E7D32;" id="res-correct">0</p>
+       <p class="text-xs" style="color:#4CAF50;">Benar</p>
+      </div>
+      <div class="p-3 rounded-xl" style="background:#FFEBEE;">
+       <p class="text-2xl font-bold" style="color:#C62828;" id="res-wrong">0</p>
+       <p class="text-xs" style="color:#E53935;">Salah</p>
+      </div>
+      <div class="p-3 rounded-xl" style="background:#FFF3E0;">
+       <p class="text-2xl font-bold" style="color:#E65100;" id="res-skip">0</p>
+       <p class="text-xs" style="color:#FF9800;">Tidak Dijawab</p>
+      </div>
+     </div>
+     <p id="res-message" class="text-base font-bold mb-5" style="color:var(--brown-dark);"></p>
+     <div class="flex gap-3"><button class="btn-primary flex-1" onclick="restartQuiz()">Ulangi Kuis 🔄</button> <button class="flex-1 font-bold rounded-xl border-2 py-3 px-4 transition-all hover:bg-opacity-10" style="border-color:var(--brown-mid); color:var(--brown-dark); background:transparent; font-family:'Quicksand',sans-serif; cursor:pointer;" onclick="showReview()">Lihat Jawaban 📋</button>
+     </div>
+    </div><!-- SCREEN: Review -->
+    <div id="screen-review" class="card max-w-lg w-full p-6 fade-in mx-auto" style="display:none; max-height:90%;">
+     <h2 class="text-xl font-bold mb-4" style="color:var(--brown-dark); font-family:'Amiri',serif;">📋 Pembahasan Jawaban</h2>
+     <div id="review-list" class="space-y-4 overflow-y-auto" style="max-height:70%;"></div><button class="btn-primary w-full mt-5" onclick="showScreen('screen-result')">← Kembali ke Hasil</button>
+    </div>
+   </div>
+  </div>
+  <div id="audio-control" style="position:fixed; bottom:16px; right:16px; z-index:50;"><button id="btn-audio" onclick="toggleAudio()" class="w-12 h-12 rounded-full flex items-center justify-center shadow-lg transition-all hover:scale-110" style="background:var(--brown-dark); color:white; border:none; cursor:pointer;"> <i data-lucide="volume-2" style="width:20px;height:20px;"></i> </button>
+  </div>
+  <script>
+// ===== AUDIO =====
+let audioCtx, isPlaying = false, gainNode;
+
+function createAudio() {
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  gainNode = audioCtx.createGain();
+  gainNode.gain.value = 0.12;
+  gainNode.connect(audioCtx.destination);
+  playMelody();
+}
+
+function playMelody() {
+  if (!audioCtx || audioCtx.state === 'closed') return;
+  // Peaceful nasheed-inspired melody in pentatonic scale
+  const notes = [261.6,293.7,329.6,392.0,440.0,523.3,440.0,392.0,329.6,293.7,261.6,329.6,392.0,329.6,293.7,261.6,392.0,440.0,392.0,329.6,293.7,329.6,261.6,220.0,261.6];
+  const durations = [0.6,0.6,0.8,0.6,0.6,1.0,0.6,0.6,0.8,0.6,1.0,0.6,0.6,0.8,0.6,1.0,0.6,0.6,0.8,0.6,0.6,0.8,0.6,0.8,1.2];
+
+  let t = audioCtx.currentTime + 0.1;
+  notes.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const env = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    env.gain.setValueAtTime(0, t);
+    env.gain.linearRampToValueAtTime(0.3, t + 0.08);
+    env.gain.exponentialRampToValueAtTime(0.01, t + durations[i] - 0.05);
+    osc.connect(env);
+    env.connect(gainNode);
+    osc.start(t);
+    osc.stop(t + durations[i]);
+    t += durations[i];
+
+    // Soft pad layer
+    const pad = audioCtx.createOscillator();
+    const padEnv = audioCtx.createGain();
+    pad.type = 'triangle';
+    pad.frequency.value = freq / 2;
+    padEnv.gain.setValueAtTime(0, t - durations[i]);
+    padEnv.gain.linearRampToValueAtTime(0.08, t - durations[i] + 0.15);
+    padEnv.gain.exponentialRampToValueAtTime(0.001, t);
+    pad.connect(padEnv);
+    padEnv.connect(gainNode);
+    pad.start(t - durations[i]);
+    pad.stop(t);
+  });
+
+  // Loop
+  setTimeout(() => { if (isPlaying) playMelody(); }, t * 1000 - (audioCtx.currentTime * 1000) + 500);
+}
+
+function toggleAudio() {
+  if (!isPlaying) {
+    if (!audioCtx) createAudio();
+    else if (audioCtx.state === 'suspended') audioCtx.resume();
+    isPlaying = true;
+    playMelody();
+    document.querySelector('#btn-audio i').setAttribute('data-lucide', 'volume-2');
+  } else {
+    isPlaying = false;
+    if (audioCtx) audioCtx.suspend();
+    document.querySelector('#btn-audio i').setAttribute('data-lucide', 'volume-x');
+  }
+  lucide.createIcons();
+}
+
+// ===== QUIZ DATA =====
+const questions = [
+  { q: "Apa hukum meninggalkan sholat 5 waktu dalam Islam?", o: ["Makruh","Haram","Sunnah","Mubah","Boleh saja"], a: 1 },
+  { q: "Dalam era digital, membagikan berita tanpa verifikasi (hoax) termasuk perbuatan?", o: ["Terpuji","Biasa saja","Dosa dan tercela","Sunnah","Boleh jika viral"], a: 2 },
+  { q: "Apa yang dimaksud dengan tasamuh dalam Islam?", o: ["Keras kepala","Toleransi","Fanatisme","Kebencian","Individualisme"], a: 1 },
+  { q: "Bagaimana Islam memandang cyberbullying (perundungan online)?", o: ["Diperbolehkan","Haram dan dilarang","Sunnah","Makruh saja","Tergantung situasi"], a: 1 },
+  { q: "Apa kewajiban seorang Muslim ketika melihat kemunkaran di media sosial?", o: ["Ikut menyebarkan","Menasihati dengan bijak","Membiarkan saja","Menghina pelaku","Memblokir semua orang"], a: 1 },
+  { q: "Dalam Islam, apa hukum mengambil hak cipta karya orang lain (plagiarisme)?", o: ["Halal","Sunnah","Haram","Mubah","Makruh"], a: 2 },
+  { q: "Apa nilai Islam yang paling relevan dalam menghadapi perbedaan pendapat di media sosial?", o: ["Memaksakan pendapat","Musyawarah dan toleransi","Memutus silaturahmi","Saling menghina","Acuh tak acuh"], a: 1 },
+  { q: "Bagaimana Islam mengajarkan tentang penggunaan waktu di era modern?", o: ["Bebas tanpa batas","Menggunakan dengan bijak dan bermanfaat","Hanya untuk ibadah","Hanya untuk bekerja","Tidak ada aturan"], a: 1 },
+  { q: "Apa yang dimaksud dengan amanah dalam konteks pekerjaan modern?", o: ["Korupsi","Bertanggung jawab dan jujur","Mencari keuntungan sendiri","Malas bekerja","Menunda pekerjaan"], a: 1 },
+  { q: "Dalam Islam, apa hukum menyebarkan aib orang lain di media sosial?", o: ["Sunnah","Makruh","Haram","Mubah","Wajib jika benar"], a: 2 },
+  { q: "Apa prinsip Islam dalam bertransaksi jual beli online?", o: ["Boleh menipu","Jujur dan transparan","Tidak ada aturan","Bebas markup berlebihan","Menyembunyikan cacat barang"], a: 1 },
+  { q: "Bagaimana sikap Islam terhadap ilmu pengetahuan dan teknologi?", o: ["Menolak sepenuhnya","Mendorong selama bermanfaat","Hanya ilmu agama","Tidak peduli","Melarang inovasi"], a: 1 },
+  { q: "Apa adab Islam dalam berkomentar di media sosial?", o: ["Bebas menghina","Sopan dan membangun","Provokasi","Spam","Asal viral"], a: 1 },
+  { q: "Dalam Islam, apa tujuan utama bekerja dan mencari nafkah?", o: ["Pamer kekayaan","Ibadah dan mencukupi keluarga","Mengumpulkan harta sebanyaknya","Bersaing dengan orang lain","Mengejar jabatan"], a: 1 },
+  { q: "Apa hukum riba dalam transaksi keuangan modern menurut Islam?", o: ["Halal","Makruh","Haram","Sunnah","Mubah"], a: 2 },
+  { q: "Bagaimana Islam mengajarkan tentang menjaga lingkungan?", o: ["Tidak peduli","Eksploitasi bebas","Wajib melestarikan sebagai khalifah","Hanya urusan duniawi","Merusak boleh jika perlu"], a: 2 },
+  { q: "Apa yang diajarkan Islam tentang bertetangga di era modern (termasuk tetangga online)?", o: ["Acuh tak acuh","Berbuat baik dan menghormati","Mengganggu","Memata-matai","Berkompetisi"], a: 1 },
+  { q: "Dalam Islam, apa pentingnya niat dalam setiap perbuatan?", o: ["Tidak penting","Menentukan nilai amal","Hanya formalitas","Cukup di hati saja","Tidak berpengaruh"], a: 1 },
+  { q: "Bagaimana Islam memandang konsumerisme berlebihan di era modern?", o: ["Dianjurkan","Tidak masalah","Dilarang karena berlebihan (israf)","Terserah individu","Sunnah"], a: 2 },
+  { q: "Apa ajaran Islam tentang keadilan sosial di masyarakat modern?", o: ["Hanya untuk Muslim","Wajib untuk semua makhluk","Tidak relevan","Opsional","Hanya di pengadilan"], a: 1 }
+];
+
+// ===== STATE =====
+let player = { name:'', kelas:'', age:'' };
+let currentQ = 0, score = 0, answers = [], timerInterval, timeLeft = 20;
+
+// ===== SCREENS =====
+function showScreen(id) {
+  ['screen-welcome','screen-quiz','screen-result','screen-review'].forEach(s => {
+    document.getElementById(s).style.display = s === id ? '' : 'none';
+  });
+}
+
+// ===== QUIZ LOGIC =====
+function startQuiz() {
+  const name = document.getElementById('inp-name').value.trim();
+  const kelas = document.getElementById('inp-class').value.trim();
+  const age = document.getElementById('inp-age').value.trim();
+  const errEl = document.getElementById('form-error');
+
+  if (!name || !kelas || !age) {
+    errEl.textContent = 'Mohon isi semua data terlebih dahulu ya! 😊';
+    errEl.style.display = '';
+    return;
+  }
+  errEl.style.display = 'none';
+  player = { name, kelas, age };
+  currentQ = 0; score = 0; answers = [];
+  showScreen('screen-quiz');
+  loadQuestion();
+  if (!isPlaying) toggleAudio();
+}
+
+function loadQuestion() {
+  clearInterval(timerInterval);
+  timeLeft = 20;
+  const q = questions[currentQ];
+  document.getElementById('q-counter').textContent = `Soal ${currentQ+1}/20`;
+  document.getElementById('q-score').textContent = `⭐ ${score}`;
+  document.getElementById('progress-fill').style.width = `${((currentQ)/20)*100}%`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-feedback').style.display = 'none';
+  document.getElementById('btn-next').style.display = 'none';
+
+  const letters = ['A','B','C','D','E'];
+  const optDiv = document.getElementById('q-options');
+  optDiv.innerHTML = '';
+  q.o.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    optDiv.appendChild(btn);
+  });
+
+  updateTimer();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimer();
+    if (timeLeft <= 0) { clearInterval(timerInterval); selectAnswer(-1); }
+  }, 1000);
+}
+
+function updateTimer() {
+  document.getElementById('timer-text').textContent = timeLeft;
+  const pct = (timeLeft / 20) * 138.23;
+  document.getElementById('timer-circle').setAttribute('stroke-dashoffset', 138.23 - pct);
+  document.getElementById('timer-circle').setAttribute('stroke', timeLeft <= 5 ? '#E53935' : '#C9A84C');
+}
+
+function selectAnswer(idx) {
+  clearInterval(timerInterval);
+  const q = questions[currentQ];
+  const btns = document.querySelectorAll('#q-options .option-btn');
+  const fb = document.getElementById('q-feedback');
+
+  btns.forEach((b, i) => {
+    b.onclick = null;
+    b.style.pointerEvents = 'none';
+    if (i === q.a) b.classList.add('correct');
+    if (idx === i && i !== q.a) b.classList.add('wrong');
+  });
+
+  if (idx === q.a) {
+    score++;
+    fb.textContent = '✅ Benar! Masya Allah!';
+    fb.style.background = '#E8F5E9'; fb.style.color = '#2E7D32';
+    playSFX('correct');
+  } else if (idx === -1) {
+    fb.textContent = '⏰ Waktu habis!';
+    fb.style.background = '#FFF3E0'; fb.style.color = '#E65100';
+  } else {
+    fb.textContent = '❌ Kurang tepat, tetap semangat!';
+    fb.style.background = '#FFEBEE'; fb.style.color = '#C62828';
+    playSFX('wrong');
+  }
+  fb.style.display = '';
+  answers.push({ idx, correct: q.a });
+  document.getElementById('q-score').textContent = `⭐ ${score}`;
+  document.getElementById('btn-next').style.display = '';
+  document.getElementById('btn-next').textContent = currentQ < 19 ? 'Soal Berikutnya →' : 'Lihat Hasil 🎉';
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= 20) { showResult(); return; }
+  document.getElementById('screen-quiz').classList.add('fade-in');
+  loadQuestion();
+}
+
+function showResult() {
+  showScreen('screen-result');
+  const correct = answers.filter(a => a.idx === a.correct).length;
+  const wrong = answers.filter(a => a.idx !== -1 && a.idx !== a.correct).length;
+  const skip = answers.filter(a => a.idx === -1).length;
+
+  document.getElementById('star-score').textContent = correct;
+  document.getElementById('res-correct').textContent = correct;
+  document.getElementById('res-wrong').textContent = wrong;
+  document.getElementById('res-skip').textContent = skip;
+  document.getElementById('res-name').textContent = `${player.name} — Kelas ${player.kelas}`;
+  document.getElementById('res-detail').textContent = `Umur ${player.age} tahun • Skor: ${correct}/20`;
+
+  let msg = '';
+  if (correct >= 18) msg = '🏆 Luar biasa! Kamu sangat memahami nilai-nilai agama!';
+  else if (correct >= 14) msg = '🌟 Hebat! Pemahaman kamu sangat baik!';
+  else if (correct >= 10) msg = '👍 Bagus! Terus pelajari nilai-nilai agama ya!';
+  else if (correct >= 6) msg = '📖 Cukup baik, ayo tingkatkan lagi!';
+  else msg = '💪 Jangan menyerah, terus belajar ya!';
+  document.getElementById('res-message').textContent = msg;
+
+  if (correct >= 14) spawnConfetti();
+  document.getElementById('progress-fill').style.width = '100%';
+}
+
+function showReview() {
+  showScreen('screen-review');
+  const list = document.getElementById('review-list');
+  list.innerHTML = '';
+  const letters = ['A','B','C','D','E'];
+  questions.forEach((q, i) => {
+    const a = answers[i];
+    const isCorrect = a.idx === a.correct;
+    const isSkip = a.idx === -1;
+    const div = document.createElement('div');
+    div.className = 'p-4 rounded-xl';
+    div.style.background = isCorrect ? '#E8F5E9' : isSkip ? '#FFF3E0' : '#FFEBEE';
+    div.style.border = '1px solid ' + (isCorrect ? '#A5D6A7' : isSkip ? '#FFCC80' : '#EF9A9A');
+    div.innerHTML = `
+      <p class="text-sm font-bold mb-2" style="color:var(--brown-text);">${i+1}. ${q.q}</p>
+      <p class="text-xs" style="color:#2E7D32;">✅ Jawaban benar: <b>${letters[q.a]}. ${q.o[q.a]}</b></p>
+      ${isSkip ? '<p class="text-xs" style="color:#E65100;">⏰ Tidak dijawab</p>' :
+       !isCorrect ? `<p class="text-xs" style="color:#C62828;">❌ Jawaban kamu: <b>${letters[a.idx]}. ${q.o[a.idx]}</b></p>` : ''}
+    `;
+    list.appendChild(div);
+  });
+}
+
+function restartQuiz() { showScreen('screen-welcome'); }
+
+// ===== SFX =====
+function playSFX(type) {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const env = audioCtx.createGain();
+  const sfxGain = audioCtx.createGain();
+  sfxGain.gain.value = 0.15;
+  osc.connect(env); env.connect(sfxGain); sfxGain.connect(audioCtx.destination);
+  const t = audioCtx.currentTime;
+  if (type === 'correct') {
+    osc.frequency.setValueAtTime(523, t);
+    osc.frequency.setValueAtTime(659, t + 0.1);
+    osc.type = 'sine';
+    env.gain.setValueAtTime(0.3, t);
+    env.gain.exponentialRampToValueAtTime(0.01, t + 0.3);
+    osc.start(t); osc.stop(t + 0.3);
+  } else {
+    osc.frequency.value = 200;
+    osc.type = 'square';
+    env.gain.setValueAtTime(0.2, t);
+    env.gain.exponentialRampToValueAtTime(0.01, t + 0.25);
+    osc.start(t); osc.stop(t + 0.25);
+  }
+}
+
+// ===== CONFETTI =====
+function spawnConfetti() {
+  const colors = ['#C9A84C','#B8956A','#6B8E5A','#E8D5C0','#D4B896','#4CAF50'];
+  for (let i = 0; i < 50; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random() * 100 + '%';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    el.style.width = (6 + Math.random() * 8) + 'px';
+    el.style.height = (6 + Math.random() * 8) + 'px';
+    el.style.animationDuration = (2 + Math.random() * 2) + 's';
+    el.style.animationDelay = (Math.random() * 1) + 's';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4500);
+  }
+}
+
+// ===== ELEMENT SDK =====
+const defaultConfig = {
+  game_title: 'NJquiz',
+  subtitle: 'Kuis Nilai-Nilai Agama di Zaman Modern',
+  background_color: '#F5EDE3',
+  surface_color: '#FFF9F0',
+  text_color: '#5C4A32',
+  primary_action_color: '#8B6F47',
+  accent_color: '#C9A84C',
+  font_family: 'Quicksand',
+  font_size: 16
+};
+
+function applyConfig(config) {
+  const t = config.game_title || defaultConfig.game_title;
+  const s = config.subtitle || defaultConfig.subtitle;
+  const bg = config.background_color || defaultConfig.background_color;
+  const sf = config.surface_color || defaultConfig.surface_color;
+  const tx = config.text_color || defaultConfig.text_color;
+  const pa = config.primary_action_color || defaultConfig.primary_action_color;
+  const ac = config.accent_color || defaultConfig.accent_color;
+  const ff = config.font_family || defaultConfig.font_family;
+  const fs = config.font_size || defaultConfig.font_size;
+
+  document.getElementById('el-title').textContent = t;
+  document.getElementById('el-subtitle').textContent = s;
+  document.documentElement.style.setProperty('--cream', bg);
+  document.documentElement.style.setProperty('--white-soft', sf);
+  document.documentElement.style.setProperty('--brown-text', tx);
+  document.documentElement.style.setProperty('--brown-dark', pa);
+  document.documentElement.style.setProperty('--gold', ac);
+
+  document.querySelectorAll('.btn-primary').forEach(b => {
+    b.style.background = `linear-gradient(135deg, ${pa}, ${pa})`;
+  });
+  document.querySelectorAll('.card').forEach(c => {
+    c.style.background = `rgba(${hexToRgb(sf)},0.92)`;
+  });
+
+  document.body.style.fontFamily = `${ff}, Quicksand, sans-serif`;
+  document.querySelectorAll('p,span,label,button,input,h2').forEach(el => {
+    el.style.fontFamily = `${ff}, Quicksand, sans-serif`;
+  });
+  const base = fs;
+  document.querySelectorAll('#q-text').forEach(el => el.style.fontSize = base + 'px');
+}
+
+function hexToRgb(hex) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `${r},${g},${b}`;
+}
+
+if (window.elementSdk) {
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (config) => applyConfig(config),
+    mapToCapabilities: (config) => ({
+      recolorables: [
+        { get: () => config.background_color || defaultConfig.background_color, set: v => { config.background_color = v; window.elementSdk.setConfig({background_color:v}); }},
+        { get: () => config.surface_color || defaultConfig.surface_color, set: v => { config.surface_color = v; window.elementSdk.setConfig({surface_color:v}); }},
+        { get: () => config.text_color || defaultConfig.text_color, set: v => { config.text_color = v; window.elementSdk.setConfig({text_color:v}); }},
+        { get: () => config.primary_action_color || defaultConfig.primary_action_color, set: v => { config.primary_action_color = v; window.elementSdk.setConfig({primary_action_color:v}); }},
+        { get: () => config.accent_color || defaultConfig.accent_color, set: v => { config.accent_color = v; window.elementSdk.setConfig({accent_color:v}); }}
+      ],
+      borderables: [],
+      fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: v => { config.font_family = v; window.elementSdk.setConfig({font_family:v}); }},
+      fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: v => { config.font_size = v; window.elementSdk.setConfig({font_size:v}); }}
+    }),
+    mapToEditPanelValues: (config) => new Map([
+      ['game_title', config.game_title || defaultConfig.game_title],
+      ['subtitle', config.subtitle || defaultConfig.subtitle]
+    ])
+  });
+}
+
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e5e103307ba5ff6',t:'MTc3NTExNDM0NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
